@@ -1021,6 +1021,60 @@ class ConceptReferenceRangeUtilityTest extends BaseContextSensitiveTest {
 	}
 
 	@Test
+	public void isMinor_shouldReturnTrueIfPersonIsUnderEighteenOnDate() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -5);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertTrue(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, $obs.obsDatetime)", obs));
+	}
+
+	@Test
+	public void isMinor_shouldReturnFalseIfPersonIsEighteenOrOlderOnDate() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -20);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, $obs.obsDatetime)", obs));
+	}
+
+	@Test
+	public void isMinor_shouldReturnFalseWhenCalledDirectlyWithNullPerson() {
+		assertFalse(new ConceptReferenceRangeUtility.CriteriaFunctions(Clock.systemDefaultZone()).isMinor(null, new Date()));
+	}
+
+	@Test
+	public void isMinor_shouldReturnFalseIfBirthdateIsUnknown() {
+		Obs obs = buildObs();
+		obs.setPerson(person); // person has no birthdate set
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, $obs.obsDatetime)", obs));
+	}
+
+	@Test
+	public void isMinor_shouldUseTheInjectedClockWhenOnDateIsNull() {
+		person.setBirthdate(
+		    Date.from(LocalDateTime.of(1990, Month.JANUARY, 1, 12, 0).atZone(ZoneId.systemDefault()).toInstant()));
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		Clock clock = Clock.fixed(LocalDateTime.of(1995, Month.JANUARY, 1, 12, 0).atZone(ZoneId.systemDefault()).toInstant(),
+		    ZoneId.systemDefault());
+
+		// default utility uses the real (current) clock, so the person born in 1990 is no longer a minor
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, null)", obs));
+		// the injected clock places "now" in 1995, when the person was still a minor
+		assertTrue(new ConceptReferenceRangeUtility(clock).evaluateCriteria("$fn.isMinor($patient, null)", obs));
+	}
+
+	@Test
 	public void isInProgramState_shouldReturnTrueIfPatientInState() {
 		Patient patient = Context.getPatientService().getPatient(2); // from standard test dataset
 		Obs obs = buildObs();

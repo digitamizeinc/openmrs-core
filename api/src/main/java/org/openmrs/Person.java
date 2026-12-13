@@ -981,6 +981,42 @@ public class Person extends BaseChangeableOpenmrsData {
 	}
 
 	/**
+	 * Convenience method to determine whether this person is a minor (i.e. under 18 years old) today.
+	 * <p>
+	 * <strong>Should</strong> return null if birthdate is unknown
+	 *
+	 * @return true if the person is under 18 years old, false if 18 or older, or null if the birthdate
+	 *         is unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isMinor() {
+		return isMinor(null);
+	}
+
+	/**
+	 * Convenience method to determine whether this person is a minor (i.e. under 18 years old) on a
+	 * given date, based on the birthdate. Like {@link #getAge(Date)}, this is clamped to the person's
+	 * death date when the given date is after it.
+	 * <p>
+	 * <strong>Should</strong> return true if age is under 18 on the given date<br/>
+	 * <strong>Should</strong> return false if age is 18 or over on the given date<br/>
+	 * <strong>Should</strong> return false on the person's 18th birthday<br/>
+	 * <strong>Should</strong> return null if birthdate is unknown
+	 *
+	 * @param onDate (null defaults to today)
+	 * @return true if the person is under 18 years old on the given date, false if 18 or older, or null
+	 *         if the birthdate is unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isMinor(Date onDate) {
+		Integer age = getAge(onDate);
+		if (age == null) {
+			return null;
+		}
+		return age < 18;
+	}
+
+	/**
 	 * Method to get the age of a person in months.
 	 *
 	 * @return the age in months as an Integer e.g. 20 (to mean 20 months)
