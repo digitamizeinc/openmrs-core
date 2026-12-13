@@ -656,6 +656,23 @@ public class ConceptReferenceRangeUtility {
 		}
 
 		/**
+		 * Returns whether the person is a minor (i.e. under 18 years old) on the specified date.
+		 *
+		 * @param person the person to test
+		 * @param onDate the date to test whether the person is a minor (null defaults to now)
+		 * @return true if the person is under 18 years old on the given date, false if not, or null if the
+		 *         person is null or has no birthdate
+		 * @since 3.0.0
+		 */
+		public Boolean isMinor(Person person, Date onDate) {
+			if (person == null) {
+				return null;
+			}
+			Date effectiveDate = onDate != null ? onDate : Date.from(clock.instant());
+			return person.isMinor(effectiveDate);
+		}
+
+		/**
 		 * Returns whether the patient is the specified program state on the specified date
 		 *
 		 * @param uuid of program state

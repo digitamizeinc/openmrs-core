@@ -424,6 +424,63 @@ public class PersonTest extends BaseContextSensitiveTest {
 	}
 
 	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnTrueWhenPersonIsUnder18OnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2006, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2020, Calendar.JUNE, 1);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertTrue(person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnFalseWhenPersonIs18OrOlderOnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2000, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2020, Calendar.JUNE, 3);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertFalse(person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnNullWhenPersonHasNoBirthdate() {
+		Person person = new Person();
+		assertNull(person.isMinor(new Date()));
+		assertNull(person.isMinor());
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReuseAgeAfterDeathWhenGivenDateIsAfterDeath() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(1990, Calendar.JUNE, 2);
+		Calendar deathDate = Calendar.getInstance();
+		deathDate.set(2000, Calendar.JUNE, 3);
+		Calendar givenDate = Calendar.getInstance();
+		givenDate.set(2010, Calendar.JUNE, 3);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		person.setDead(true);
+		person.setDeathDate(deathDate.getTime());
+		// age on death date (10) is used instead of age on the given date (20)
+		assertTrue(person.isMinor(givenDate.getTime()));
+	}
+
+	/**
 	 * @see Person#addAttribute(PersonAttribute)
 	 */
 	@Test

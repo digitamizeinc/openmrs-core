@@ -105,6 +105,39 @@ class ConceptReferenceRangeUtilityTest extends BaseContextSensitiveTest {
 	}
 
 	@Test
+	public void testIsMinor_shouldReturnTrueIfPersonIsUnder18() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -10);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertTrue(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
+	public void testIsMinor_shouldReturnFalseIfPersonIs18OrOlder() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -20);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
+	public void testIsMinor_shouldReturnFalseWhenPersonHasNoBirthdate() {
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		// $patient.isMinor() returns null (no birthdate), which the criteria evaluator treats as false
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
 	public void testAgeInMonths_shouldReturnTrueIfAgeIsWithinRange() {
 		calendar = Calendar.getInstance();
 		calendar.add(Calendar.MONTH, -5);
@@ -1018,6 +1051,39 @@ class ConceptReferenceRangeUtilityTest extends BaseContextSensitiveTest {
 		obs.setPerson(person);
 		assertFalse(conceptReferenceRangeUtility.evaluateCriteria(
 		    "$fn.isEnrolledInProgram('f386c3d2-dd75-441f-a582-2237824edfb0', $patient, $obs.obsDatetime)", obs));
+	}
+
+	@Test
+	public void fnIsMinor_shouldReturnTrueIfPersonIsUnder18OnGivenDate() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -10);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertTrue(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, $obs.obsDatetime)", obs));
+	}
+
+	@Test
+	public void fnIsMinor_shouldReturnFalseIfPersonIs18OrOlderOnGivenDate() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -20);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, $obs.obsDatetime)", obs));
+	}
+
+	@Test
+	public void fnIsMinor_shouldReturnFalseWhenPersonHasNoBirthdate() {
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		// $fn.isMinor(...) returns null (no birthdate), which the criteria evaluator treats as false
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, $obs.obsDatetime)", obs));
 	}
 
 	@Test
