@@ -543,6 +543,58 @@ class ConceptReferenceRangeUtilityTest extends BaseContextSensitiveTest {
 	}
 
 	@Test
+	public void isMinor_shouldReturnTrueOnPatientForAPersonUnderEighteen() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -10);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertTrue(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
+	public void isMinor_shouldReturnFalseOnPatientForAPersonEighteenOrOlder() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -20);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
+	public void isMinor_shouldUseTheInjectedClockWhenOnDateIsNull() {
+		person.setBirthdate(
+		    Date.from(LocalDateTime.of(2008, Month.AUGUST, 1, 0, 0).atZone(ZoneId.systemDefault()).toInstant()));
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		Clock beforeEighteenth = Clock.fixed(
+		    LocalDateTime.of(2026, Month.JULY, 31, 12, 0).atZone(ZoneId.systemDefault()).toInstant(),
+		    ZoneId.systemDefault());
+		Clock onOrAfterEighteenth = Clock.fixed(
+		    LocalDateTime.of(2026, Month.AUGUST, 1, 12, 0).atZone(ZoneId.systemDefault()).toInstant(),
+		    ZoneId.systemDefault());
+
+		assertTrue(new ConceptReferenceRangeUtility(beforeEighteenth).evaluateCriteria("$fn.isMinor($patient, null)", obs));
+		assertFalse(
+		    new ConceptReferenceRangeUtility(onOrAfterEighteenth).evaluateCriteria("$fn.isMinor($patient, null)", obs));
+	}
+
+	@Test
+	public void isMinor_shouldReturnFalseWhenPersonHasNoBirthdate() {
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$fn.isMinor($patient, null)", obs));
+	}
+
+	@Test
 	public void testRelevantObs_shouldReturnTrueIfCurrentObsHasValidNumericValue() {
 		Obs obs = buildObs();
 		obs.setPerson(person);

@@ -981,6 +981,56 @@ public class Person extends BaseChangeableOpenmrsData {
 	}
 
 	/**
+	 * The age, in years, below which a person is considered a minor.
+	 *
+	 * @since 3.0.0
+	 */
+	public static final int MINOR_AGE_THRESHOLD = 18;
+
+	/**
+	 * Convenience method to determine whether this person is a minor (i.e. under
+	 * {@link #MINOR_AGE_THRESHOLD} years old) as of today, based on the birthdate.
+	 * <p>
+	 * <strong>Should</strong> return null if birthdate is null
+	 *
+	 * @return true if the person is under 18 years old, false if not, or null if the birthdate is
+	 *         unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isMinor() {
+		return isMinor(null);
+	}
+
+	/**
+	 * Convenience method to determine whether this person is a minor (i.e. under
+	 * {@link #MINOR_AGE_THRESHOLD} years old) on the given date, based on the birthdate.
+	 * <p>
+	 * <strong>Should</strong> return true for a date before the person's 18th birthday<br/>
+	 * <strong>Should</strong> return false for the person's 18th birthday<br/>
+	 * <strong>Should</strong> return false for a date after the person's 18th birthday<br/>
+	 * <strong>Should</strong> return null if birthdate is null<br/>
+	 * <strong>Should</strong> return true on any date if the person died before turning 18<br/>
+	 * <strong>Should</strong> return true for a date before the person was born
+	 *
+	 * @param onDate the date to check minor status on (null defaults to today)
+	 * @return true if the person is under 18 years old on the given date, false if not, or null if the
+	 *         birthdate is unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isMinor(Date onDate) {
+		if (birthdate == null) {
+			return null;
+		}
+
+		Integer age = getAge(onDate);
+		if (age == null) {
+			return null;
+		}
+
+		return age < MINOR_AGE_THRESHOLD;
+	}
+
+	/**
 	 * Method to get the age of a person in months.
 	 *
 	 * @return the age in months as an Integer e.g. 20 (to mean 20 months)

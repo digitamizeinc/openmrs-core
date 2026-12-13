@@ -687,6 +687,24 @@ public class ConceptReferenceRangeUtility {
 			return patientStates.stream().anyMatch(ps -> ps.getState().getUuid().equals(uuid));
 		}
 
+		/**
+		 * Returns whether the given person is a minor (i.e. under 18 years old) on the given date.
+		 *
+		 * @param person the person to test
+		 * @param onDate the date to test whether the person is a minor on (null defaults to the current
+		 *            date)
+		 * @return true if the person is a minor on the given date, false if not, or null if the person is
+		 *         null or the person's birthdate is unknown
+		 * @since 3.0.0
+		 */
+		public Boolean isMinor(Person person, Date onDate) {
+			if (person == null) {
+				return null;
+			}
+			Date effectiveDate = onDate != null ? onDate : Date.from(clock.instant());
+			return person.isMinor(effectiveDate);
+		}
+
 		private LocalDate toLocalDate(Date date) {
 			return date.toInstant().atZone(clock.getZone()).toLocalDate();
 		}
