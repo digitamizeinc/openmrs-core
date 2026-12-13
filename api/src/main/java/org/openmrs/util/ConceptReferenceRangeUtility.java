@@ -86,6 +86,11 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  * through a method call or a property. Everything else, including {@code set*}, {@code add},
  * {@code clear} and {@code remove}, fails to resolve and the evaluation throws an
  * {@link APIException}.
+ * <p>
+ * Because any {@code is*} method is allowed, clinical rules can use {@code Person} accessors such
+ * as {@code $patient.isMinor()} (is the patient under 18 on today's date) or
+ * {@code $patient.isUnderAge(5, $date)} (is the patient under a given age on a given date) directly
+ * in a criteria expression, e.g. {@code "$patient.isMinor() && $obs.getValueNumeric() > 10"}.
  *
  * @since 2.7.0
  */

@@ -981,6 +981,64 @@ public class Person extends BaseChangeableOpenmrsData {
 	}
 
 	/**
+	 * Convenience method to determine whether this person is a minor (under 18 years old) today.
+	 * <p>
+	 * <strong>Should</strong> return true if person is under 18<br/>
+	 * <strong>Should</strong> return false if person is 18 or older<br/>
+	 * <strong>Should</strong> return null if birthdate is null
+	 *
+	 * @return true if the person is under 18 on today's date, false if 18 or older, or null if the
+	 *         birthdate is unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isMinor() {
+		return isMinor(null);
+	}
+
+	/**
+	 * Convenience method to determine whether this person is a minor (under 18 years old) on a given
+	 * date. Relies on {@link #getAge(Date)} so death-date capping and an unknown birthdate are handled
+	 * consistently.
+	 * <p>
+	 * <strong>Should</strong> return true if person is under 18 on the given date<br/>
+	 * <strong>Should</strong> return false if person is 18 or older on the given date<br/>
+	 * <strong>Should</strong> return null if birthdate is null<br/>
+	 * <strong>Should</strong> cap age at death date when given date is after death
+	 *
+	 * @param onDate (null defaults to today)
+	 * @return true if the person is under 18 on the given date, false if 18 or older, or null if the
+	 *         birthdate is unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isMinor(Date onDate) {
+		return isUnderAge(18, onDate);
+	}
+
+	/**
+	 * Convenience method to determine whether this person is under a given age (in years) on a given
+	 * date. Relies on {@link #getAge(Date)} so death-date capping and an unknown birthdate are handled
+	 * consistently.
+	 * <p>
+	 * <strong>Should</strong> return true if person is under the given age on the given date<br/>
+	 * <strong>Should</strong> return false if person is at or over the given age on the given date<br/>
+	 * <strong>Should</strong> return null if birthdate is null
+	 *
+	 * @param age the age in years to compare against
+	 * @param onDate (null defaults to today)
+	 * @return true if the person's age on the given date is less than the given age, false if equal to
+	 *         or greater than the given age, or null if the birthdate is unknown
+	 * @since 3.0.0
+	 */
+	public Boolean isUnderAge(int age, Date onDate) {
+		Integer currentAge = getAge(onDate);
+		if (currentAge == null) {
+			return null;
+		}
+
+		return currentAge < age;
+	}
+
+	/**
 	 * Method to get the age of a person in months.
 	 *
 	 * @return the age in months as an Integer e.g. 20 (to mean 20 months)

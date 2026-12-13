@@ -424,6 +424,112 @@ public class PersonTest extends BaseContextSensitiveTest {
 	}
 
 	/**
+	 * @see Person#isMinor()
+	 */
+	@Test
+	public void isMinor_shouldReturnNullIfBirthdateIsNull() {
+		Person person = new Person();
+		assertNull(person.isMinor());
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnTrueIfPersonIsUnder18OnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2000, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2017, Calendar.JUNE, 1);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertTrue(person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnFalseIfPersonIs18OnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2000, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2018, Calendar.JUNE, 2);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertFalse(person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnFalseIfPersonIsOver18OnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(1980, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2018, Calendar.JUNE, 2);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertFalse(person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldCapAgeAtDeathDateWhenGivenDateIsAfterDeath() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2000, Calendar.JUNE, 2);
+		Calendar deathDate = Calendar.getInstance();
+		deathDate.set(2010, Calendar.JUNE, 3);
+		Calendar givenDate = Calendar.getInstance();
+		givenDate.set(2025, Calendar.JUNE, 3);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		person.setDead(true);
+		person.setDeathDate(deathDate.getTime());
+		assertTrue(person.isMinor(givenDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isUnderAge(int, Date)
+	 */
+	@Test
+	public void isUnderAge_shouldReturnNullIfBirthdateIsNull() {
+		Person person = new Person();
+		assertNull(person.isUnderAge(18, new Date()));
+	}
+
+	/**
+	 * @see Person#isUnderAge(int, Date)
+	 */
+	@Test
+	public void isUnderAge_shouldReturnTrueIfPersonIsUnderGivenAgeOnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2010, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2015, Calendar.JUNE, 1);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertTrue(person.isUnderAge(5, onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isUnderAge(int, Date)
+	 */
+	@Test
+	public void isUnderAge_shouldReturnFalseIfPersonIsAtOrOverGivenAgeOnGivenDate() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2010, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2015, Calendar.JUNE, 2);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertFalse(person.isUnderAge(5, onDate.getTime()));
+	}
+
+	/**
 	 * @see Person#addAttribute(PersonAttribute)
 	 */
 	@Test

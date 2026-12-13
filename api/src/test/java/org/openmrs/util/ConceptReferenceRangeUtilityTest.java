@@ -105,6 +105,42 @@ class ConceptReferenceRangeUtilityTest extends BaseContextSensitiveTest {
 	}
 
 	@Test
+	public void testIsMinor_shouldReturnTrueIfPatientIsUnder18() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -10);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertTrue(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
+	public void testIsMinor_shouldReturnFalseIfPatientIs18OrOlder() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -20);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertFalse(conceptReferenceRangeUtility.evaluateCriteria("$patient.isMinor()", obs));
+	}
+
+	@Test
+	public void testIsUnderAge_shouldReturnTrueIfPatientIsUnderGivenAge() {
+		calendar = Calendar.getInstance();
+		calendar.add(Calendar.YEAR, -3);
+		person.setBirthdate(calendar.getTime());
+
+		Obs obs = buildObs();
+		obs.setPerson(person);
+
+		assertTrue(conceptReferenceRangeUtility.evaluateCriteria("$patient.isUnderAge(5, $date)", obs));
+	}
+
+	@Test
 	public void testAgeInMonths_shouldReturnTrueIfAgeIsWithinRange() {
 		calendar = Calendar.getInstance();
 		calendar.add(Calendar.MONTH, -5);
