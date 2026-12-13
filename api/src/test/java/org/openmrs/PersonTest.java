@@ -424,6 +424,76 @@ public class PersonTest extends BaseContextSensitiveTest {
 	}
 
 	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnTrueIfAgeIsSeventeen() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2000, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2017, Calendar.JUNE, 1);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertEquals(Boolean.TRUE, person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnFalseOnEighteenthBirthday() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2000, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2018, Calendar.JUNE, 2);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertEquals(Boolean.FALSE, person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnFalseIfAgeIsOverEighteen() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(1990, Calendar.JUNE, 2);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2020, Calendar.JUNE, 3);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		assertEquals(Boolean.FALSE, person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldStayMinorForDeceasedPersonWhoDiedAsAMinor() {
+		Calendar birthdate = Calendar.getInstance();
+		birthdate.set(2010, Calendar.JUNE, 2);
+		Calendar deathDate = Calendar.getInstance();
+		deathDate.set(2020, Calendar.JUNE, 3);
+		Calendar onDate = Calendar.getInstance();
+		onDate.set(2030, Calendar.JUNE, 3);
+		Person person = new Person();
+		person.setBirthdate(birthdate.getTime());
+		person.setDead(true);
+		person.setDeathDate(deathDate.getTime());
+		assertEquals(Boolean.TRUE, person.isMinor(onDate.getTime()));
+	}
+
+	/**
+	 * @see Person#isMinor(Date)
+	 */
+	@Test
+	public void isMinor_shouldReturnNullIfBirthdateIsUnknown() {
+		Person person = new Person();
+		assertNull(person.isMinor());
+		assertNull(person.isMinor(new Date()));
+	}
+
+	/**
 	 * @see Person#addAttribute(PersonAttribute)
 	 */
 	@Test
